@@ -172,14 +172,16 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
         self.assertFalse(request.store)
         self.assertEqual(request.reasoning.effort, "low")
         self.assertEqual(request.max_output_tokens, 4096)
-        self.assertEqual(request.model, "gpt-6.2-sol")
+        self.assertEqual(request.model, "meta/muse-glimmer-1.5")
         self.assertIsNone(request.tools)
         dumped = request.model_dump(exclude_none=True)
         self.assertEqual(dumped["instructions"], "You are a test assistant.")
         self.assertNotIn("include", dumped)
         self.assertNotIn("previous_response_id", dumped)
         self.assertNotIn("prompt_cache_key", dumped)
-        self.assertEqual(dumped["text"], {"verbosity": "high"})
+        self.assertEqual(
+            dumped["text"], {"verbosity": "high", "format": {"type": "text"}}
+        )
         self.assertEqual(dumped["prompt_cache_options"]["mode"], "explicit")
         self.assertEqual(dumped["prompt_cache_options"]["ttl"], "30m")
         self.assertNotIn("context", dumped["reasoning"])
