@@ -300,16 +300,6 @@ class ChatHistory(BaseModel):
         return {key: deque(items, maxlen=MAX_CHAT_HISTORY) for key, items in value.items()}
 
 
-class TextFormat(BaseModel):
-    """Output format for the Responses API
-
-    LM Studio requires `text.format` whenever `text` is sent; `text`
-    alone is rejected with `missing_required_parameter: text.format`.
-    """
-
-    type: str = "text"
-
-
 class TextConfig(BaseModel):
     """Visible-answer settings for the Responses API
 
@@ -318,7 +308,6 @@ class TextConfig(BaseModel):
     """
 
     verbosity: str = TEXT_VERBOSITY_HIGH
-    format: TextFormat = Field(default_factory=TextFormat)
 
 
 class ReasoningConfig(BaseModel):

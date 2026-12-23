@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-BASE_URL = "https://ai.schleising.net"
+BASE_URL = "https://api.openai.com"
 RESPONSES_URL = "/v1/responses"
 IMAGE_URL = "/v1/images/generations"
 
@@ -11,7 +11,7 @@ FULL_IMAGE_URL = BASE_URL + IMAGE_URL
 MAX_CHAT_HISTORY = 21
 CHAT_HISTORY_FILE = Path("chat_history.json")
 DEFAULT_CHAT_ID = "default"
-DEFAULT_MODEL = "meta/muse-glimmer-1.5"
+DEFAULT_MODEL = "gpt-6.2-sol"
 MAX_OUTPUT_TOKENS = 4096
 
 FUNCTION_CALL_TYPE = "function_call"

@@ -1,5 +1,6 @@
 # LM Studio experiment — hardcoded endpoint
 
+Status: reverted in `6.7.0` (see the last section).
 Date: 2026-12-23
 Baseline: `v6.5.0` (`f163c91`)
 
@@ -163,3 +164,12 @@ Instead:
 5. Code using the client then updates by upgrading to `6.7.0`
    (e.g. `pip install --upgrade git+https://github.com/schleising/simple-openai.git`),
    which moves it off the LM Studio build and back to OpenAI.
+
+## Reverted in 6.7.0
+
+The experiment was a success, but the changes were reverted as a new
+release, following the procedure above: the six behavioural files
+were restored from `v6.5.0` (back to `https://api.openai.com`,
+`gpt-6.2-sol`, and `text` without `text.format`), the version was
+bumped again to `6.7.0`, and the offline test suite was re-run.
+This record file was kept as the audit trail.
