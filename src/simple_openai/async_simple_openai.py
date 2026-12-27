@@ -89,12 +89,12 @@ class AsyncSimpleOpenai:
         self._model: str = model
 
         # Create the chat manager
-        self._chat = chat_manager.ChatManager(
+        self._chat: chat_manager.ChatManager = chat_manager.ChatManager(
             system_message, storage_path=storage_path, timezone=timezone
         )
 
         # Create the tool manager
-        self._tool_manager = tool_manager.ToolManager()
+        self._tool_manager: tool_manager.ToolManager = tool_manager.ToolManager()
 
     def update_system_message(self, system_message: str) -> None:
         """Update the system message
@@ -342,23 +342,23 @@ class AsyncSimpleOpenai:
                 # Check the status code
                 if response.status == 200:
                     # Parse the response body
-                    response_body = open_ai_models.ImageResponse.model_validate_json(
+                    image_response = open_ai_models.ImageResponse.model_validate_json(
                         await response.text()
                     )
 
                     # Create the response
-                    response = SimpleOpenaiResponse(True, response_body.data[0].url)
+                    result = SimpleOpenaiResponse(True, image_response.data[0].url)
                 else:
                     # Parse the error response body
-                    response_body = open_ai_models.ErrorResponse.model_validate_json(
+                    error_response = open_ai_models.ErrorResponse.model_validate_json(
                         await response.text()
                     )
 
                     # Create the response
-                    response = SimpleOpenaiResponse(False, response_body.error.message)
+                    result = SimpleOpenaiResponse(False, error_response.error.message)
 
                 # Return the response
-                return response
+                return result
 
     def get_chat_history(self, chat_id: str) -> str:
         """Get the chat history

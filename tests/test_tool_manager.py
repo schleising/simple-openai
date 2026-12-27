@@ -4,6 +4,10 @@ from simple_openai.models import open_ai_models
 from simple_openai.tool_manager import ToolManager
 
 
+def _ok_tool(**kwargs: object) -> str:
+    return "ok"
+
+
 def _tool(name: str) -> open_ai_models.OpenAITool:
     return open_ai_models.OpenAITool(
         function=open_ai_models.OpenAIFunction(
@@ -28,7 +32,7 @@ class ToolManagerFailureTests(unittest.TestCase):
         self.assertEqual(result, "Tool internet_search failed: search timed out")
 
     def test_invalid_arguments_are_returned_as_a_string(self) -> None:
-        self.manager.add_tool(_tool("internet_search"), lambda **kwargs: "ok")
+        self.manager.add_tool(_tool("internet_search"), _ok_tool)
 
         result = self.manager.call_function_from_arguments(
             "internet_search", "not-json"
@@ -36,7 +40,7 @@ class ToolManagerFailureTests(unittest.TestCase):
         self.assertTrue(result.startswith("Tool internet_search failed:"))
 
     def test_non_object_arguments_are_returned_as_a_string(self) -> None:
-        self.manager.add_tool(_tool("internet_search"), lambda **kwargs: "ok")
+        self.manager.add_tool(_tool("internet_search"), _ok_tool)
 
         result = self.manager.call_function_from_arguments("internet_search", "[1, 2]")
         self.assertEqual(
@@ -48,7 +52,7 @@ class ToolManagerFailureTests(unittest.TestCase):
         self.assertIn("does not exist", result)
 
     def test_tool_list_uses_responses_shape(self) -> None:
-        self.manager.add_tool(_tool("internet_search"), lambda **kwargs: "ok")
+        self.manager.add_tool(_tool("internet_search"), _ok_tool)
 
         tools = self.manager.get_json_tool_list()
         self.assertIsNotNone(tools)

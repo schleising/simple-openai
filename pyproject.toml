@@ -32,7 +32,29 @@ dependencies = [
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
-dev = ["mkdocs", "mkdocs-material", "mkdocstrings", "mkdocstrings-python" ]
+dev = [
+    "mkdocs",
+    "mkdocs-material",
+    "mkdocstrings",
+    "mkdocstrings-python",
+    "mypy",
+    "basedpyright",
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.setuptools.package-data]
+# PEP 561 marker: the package is fully annotated, so type checkers
+# (Pylance/pyright, mypy) should use the inline types instead of
+# reporting "missing type stubs" / untyped imports.
+simple_openai = ["py.typed"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src/simple_openai", "tests"]
+explicit_package_bases = true
+mypy_path = "src"
 
 [project.urls]
 Homepage = "https://schleising.github.io/simple-openai/"

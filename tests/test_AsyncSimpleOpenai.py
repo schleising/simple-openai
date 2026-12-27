@@ -20,7 +20,7 @@ except FileNotFoundError:
     exit()
 
 
-async def initiate_chat():
+async def initiate_chat() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -95,7 +95,7 @@ async def initiate_chat():
     print()
 
 
-async def load_and_summarise_chat():
+async def load_and_summarise_chat() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -124,7 +124,7 @@ async def load_and_summarise_chat():
     print(f"Group 2 Summary: {response.message}")
     print()
 
-def test_chat_history():
+def test_chat_history() -> None:
     # Create the client
     client = AsyncSimpleOpenai(api_key, "", Path("storage"))
 
@@ -139,7 +139,7 @@ def test_chat_history():
     print(chat)
 
 
-async def test_functions():
+async def _test_functions() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -170,7 +170,7 @@ async def test_functions():
         function=func,
     )
 
-    async def scores():
+    async def scores() -> str:
         """Returns the football scores for today's matches"""
         print("Getting Matches...")
 
@@ -220,7 +220,7 @@ async def test_functions():
     print()
 
 
-async def main():
+async def main() -> None:
     # Initialise the chat
     await initiate_chat()
 
@@ -228,7 +228,7 @@ async def main():
     await load_and_summarise_chat()
 
     # Test functions
-    await test_functions()
+    await _test_functions()
 
     # Test chat history
     test_chat_history()

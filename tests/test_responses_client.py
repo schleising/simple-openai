@@ -28,6 +28,10 @@ def _usage(
     }
 
 
+def _search_tool(**kwargs: object) -> str:
+    return "search results"
+
+
 def _message_payload(text: str) -> dict[str, object]:
     return {
         "id": "resp_text",
@@ -107,7 +111,7 @@ class SimpleOpenaiResponsesTests(unittest.TestCase):
                     parameters=open_ai_models.OpenAIParameters(properties={}),
                 )
             ),
-            lambda **kwargs: "search results",
+            _search_tool,
         )
 
         with patch(
@@ -182,7 +186,7 @@ class SimpleOpenaiResponsesTests(unittest.TestCase):
                     parameters=open_ai_models.OpenAIParameters(properties={}),
                 )
             ),
-            lambda **kwargs: "search results",
+            _search_tool,
         )
 
         with patch(

@@ -95,7 +95,7 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
 
     def test_missing_tool_result_is_inserted_before_later_user_message(self) -> None:
         self.chat.add_item(_function_call("call_1"))
-        self.chat._chat_history.messages["default"].append(_user_message("Hello...?"))
+        self.chat.chat_history.messages["default"].append(_user_message("Hello...?"))
 
         context = self.chat.add_item(_user_message("Are you there?"))
         self.assertEqual(
@@ -134,14 +134,14 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
         short_chat.add_item(_function_output("call_1"))
         short_chat.add_item(_user_message("next"))
 
-        remaining = list(short_chat._chat_history.messages["default"])
+        remaining = list(short_chat.chat_history.messages["default"])
         self.assertEqual([item.type for item in remaining], [MESSAGE_TYPE])
 
     def test_user_name_is_prefixed_in_api_input_but_not_the_local_transcript(self) -> None:
         self.chat.add_user_message("Where is Alaska?", name="Steve")
         self.chat.add_item(_assistant_message("In the far north."))
 
-        context = self.chat._build_context("default", add_date_time=False)
+        context = self.chat.build_context("default", add_date_time=False)
         self.assertEqual(context.input[0].content, "Steve: Where is Alaska?")
         self.assertEqual(
             self.chat.get_chat(),
@@ -199,11 +199,11 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
         )
         self.chat.add_item(_assistant_message("Hi"))
 
-        context = self.chat._build_context("default", add_date_time=False)
+        context = self.chat.build_context("default", add_date_time=False)
         self.assertEqual(_item_types(context), [MESSAGE_TYPE, "reasoning", MESSAGE_TYPE])
         reasoning = context.input[1]
         self.assertEqual(reasoning.id, "rs_1")
-        self.assertEqual(getattr(reasoning, "encrypted_content", None), "encrypted")
+        self.assertEqual(reasoning.encrypted_content, "encrypted")
         self.assertNotIn("reasoning", self.chat.get_chat())
 
     def test_stored_reasoning_items_are_kept_on_load(self) -> None:
@@ -239,7 +239,7 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
             )
 
             chat = ChatManager("You are a test assistant.", storage_path=storage_path)
-            context = chat._build_context("default", add_date_time=False)
+            context = chat.build_context("default", add_date_time=False)
 
             self.assertEqual(
                 _item_types(context), [MESSAGE_TYPE, "reasoning", MESSAGE_TYPE]
@@ -317,7 +317,7 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
 
         with patch("simple_openai.chat_manager.datetime") as mock_datetime:
             mock_datetime.now.return_value = fixed
-            context = self.chat._build_context("default", add_date_time=True)
+            context = self.chat.build_context("default", add_date_time=True)
             stamped_at = mock_datetime.now.call_count
 
             self.assertEqual(context.instructions, "You are a test assistant.")
@@ -334,7 +334,7 @@ class ChatManagerToolHistoryTests(unittest.TestCase):
             mock_datetime.now.return_value = datetime(
                 2026, 9, 20, 12, 30, tzinfo=ZoneInfo("UTC")
             )
-            again = self.chat._build_context("default", add_date_time=True)
+            again = self.chat.build_context("default", add_date_time=True)
             self.assertEqual(again.input[2].content, context.input[2].content)
             self.assertEqual(mock_datetime.now.call_count, stamped_at)
 

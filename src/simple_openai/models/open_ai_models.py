@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Mapping, Sequence
-from typing import TypeAlias
+from typing import TypeAlias, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -214,6 +214,10 @@ class InputItem(BaseModel):
     id: str | None = None
     speaker: str | None = None
     time_prefix: str | None = None
+    # Opaque reasoning payload from stateless Responses calls, replayed
+    # verbatim on later turns (declared so checkers accept it; other
+    # unknown fields still round-trip via extra="allow").
+    encrypted_content: str | None = None
 
     def is_reasoning(self) -> bool:
         """Whether this item is an opaque reasoning payload"""
@@ -281,13 +285,13 @@ class ChatHistory(BaseModel):
             return value
 
         converted: dict[str, list[InputItem]] = {}
-        for chat_id, items in value.items():
+        for chat_id, items in cast("dict[object, object]", value).items():
             if not isinstance(items, (list, tuple, deque)):
                 raise TypeError(
                     f"Chat history for {chat_id!r} must be a sequence of items"
                 )
             converted_items: list[InputItem] = []
-            for item in items:
+            for item in cast("list[object]", items):
                 converted_items.extend(coerce_history_item(item))
             converted[str(chat_id)] = converted_items
         return converted
@@ -475,9 +479,12 @@ def as_json_value(value: object) -> JsonValue:
     if isinstance(value, float):
         return value
     if isinstance(value, list):
-        return [as_json_value(item) for item in value]
+        return [as_json_value(item) for item in cast("list[object]", value)]
     if isinstance(value, dict):
-        return {str(key): as_json_value(item) for key, item in value.items()}
+        return {
+            str(key): as_json_value(item)
+            for key, item in cast("dict[object, object]", value).items()
+        }
     raise TypeError(f"Unsupported JSON value: {type(value)!r}")
 
 
@@ -485,7 +492,10 @@ def as_json_object(value: object) -> dict[str, JsonValue]:
     """Convert a parsed JSON object into a typed JSON object"""
     if not isinstance(value, dict):
         raise ValueError("Tool arguments must be a JSON object")
-    return {str(key): as_json_value(item) for key, item in value.items()}
+    return {
+        str(key): as_json_value(item)
+        for key, item in cast("dict[object, object]", value).items()
+    }
 
 
 def coerce_history_item(item: object) -> list[InputItem]:
@@ -516,7 +526,9 @@ def coerce_history_item(item: object) -> list[InputItem]:
     if not isinstance(item, dict):
         raise TypeError(f"Unsupported chat history item: {type(item)!r}")
 
-    payload: dict[str, object] = {str(key): value for key, value in item.items()}
+    payload: dict[str, object] = {
+        str(key): value for key, value in cast("dict[object, object]", item).items()
+    }
     if _is_legacy_completions_dict(payload):
         return _legacy_message_to_items(ChatMessage.model_validate(payload))
 
@@ -545,7 +557,10 @@ def _legacy_tool_calls(item: InputItem) -> list[ToolCall] | None:
     tool_calls = extra.get("tool_calls")
     if not isinstance(tool_calls, Sequence) or isinstance(tool_calls, (str, bytes)):
         return None
-    return [ToolCall.model_validate(tool_call) for tool_call in tool_calls]
+    return [
+        ToolCall.model_validate(tool_call)
+        for tool_call in cast("Sequence[object]", tool_calls)
+    ]
 
 
 def _legacy_message_to_items(message: ChatMessage) -> list[InputItem]:

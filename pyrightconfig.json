@@ -1,0 +1,8 @@
+{
+    "typeCheckingMode": "strict",
+    "pythonVersion": "3.10",
+    "include": ["src/simple_openai", "tests"],
+    "exclude": ["**/__pycache__", "site", "dist", ".venv"],
+    "venvPath": ".",
+    "venv": ".venv"
+}

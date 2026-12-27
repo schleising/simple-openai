@@ -53,10 +53,11 @@ class ChatManager:
         storage_path: Path | None = None,
         timezone: str = "UTC",
     ) -> None:
-        self._system_message = system_message
-        self._max_messages = max_messages
-        self._storage_path = storage_path
-        self._timezone = ZoneInfo(timezone)
+        self._system_message: str = system_message
+        self._max_messages: int = max_messages
+        self._storage_path: Path | None = storage_path
+        self._timezone: ZoneInfo = ZoneInfo(timezone)
+        self._chat_history: open_ai_models.ChatHistory
 
         # If a storage path is provided, create the storage directory
         if self._storage_path is not None:
@@ -93,6 +94,22 @@ class ChatManager:
         """
         self._system_message = system_message
 
+    @property
+    def chat_history(self) -> open_ai_models.ChatHistory:
+        """The stored chat history, keyed by chat id.
+
+        Returns the live history object, so callers can inspect (or, when
+        simulating a corrupted transcript, mutate) the stored items
+        directly instead of reaching for the private ``_chat_history``.
+        """
+        return self._chat_history
+
+    def build_context(
+        self, chat_id: str, add_date_time: bool = False
+    ) -> open_ai_models.ChatContext:
+        """Create instructions and API input from the local transcript"""
+        return self._build_context(chat_id, add_date_time=add_date_time)
+
     def add_item(
         self,
         item: open_ai_models.InputItem,
@@ -124,7 +141,7 @@ class ChatManager:
             open_ai_models.ChatContext: The instructions and input for the next request
         """
         if not items:
-            return self._build_context(chat_id, add_date_time)
+            return self._build_context(chat_id, add_date_time=add_date_time)
 
         # If the chat ID is not in the chat history, create a new deque
         if chat_id not in self._chat_history.messages:
@@ -145,7 +162,7 @@ class ChatManager:
         if self._storage_path is not None:
             self._save_history()
 
-        return self._build_context(chat_id, add_date_time)
+        return self._build_context(chat_id, add_date_time=add_date_time)
 
     def add_user_message(
         self,
@@ -194,7 +211,7 @@ class ChatManager:
         model: str = DEFAULT_MODEL,
     ) -> open_ai_models.ResponsesRequest:
         """Build a Responses request body from the local transcript"""
-        context = self._build_context(chat_id, add_date_time)
+        context = self._build_context(chat_id, add_date_time=add_date_time)
         return open_ai_models.ResponsesRequest(
             model=model,
             input=[self._stable_prefix_item(), *context.input],
@@ -285,7 +302,7 @@ class ChatManager:
             f.write(self._chat_history.model_dump_json(exclude_none=True, indent=2))
 
     def _build_context(
-        self, chat_id: str, add_date_time: bool
+        self, chat_id: str, *, add_date_time: bool
     ) -> open_ai_models.ChatContext:
         """Create instructions and API input from the local transcript"""
         if add_date_time:

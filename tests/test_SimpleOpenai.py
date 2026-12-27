@@ -18,7 +18,7 @@ except FileNotFoundError:
     exit()
 
 
-def initiate_chat():
+def initiate_chat() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -89,7 +89,7 @@ def initiate_chat():
     print()
 
 
-def load_and_summarise_chat():
+def load_and_summarise_chat() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -118,7 +118,7 @@ def load_and_summarise_chat():
     print()
 
 
-def test_chat_history():
+def test_chat_history() -> None:
     # Create the client
     client = SimpleOpenai(api_key, "", Path("storage"))
 
@@ -133,7 +133,7 @@ def test_chat_history():
     print(chat)
 
 
-def test_functions():
+def test_functions() -> None:
     # Create a system message
     system_message = """
     You are a generally helpful assistant.
@@ -162,7 +162,7 @@ def test_functions():
 
     tool = open_ai_models.OpenAITool(function=func)
 
-    def scores():
+    def scores() -> str:
         """Returns the football scores for today's matches"""
         print("Getting Matches...")
 
@@ -209,7 +209,7 @@ def test_functions():
     print()
 
 
-def main():
+def main() -> None:
     # Initialise the chat
     initiate_chat()
 
