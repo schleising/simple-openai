@@ -23,16 +23,23 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      # pyrightconfig.json sets "venv": ".venv", "venvPath": ".", so
+      # basedpyright expects a real .venv directory. Create it first and
+      # install/run everything inside it; without this basedpyright exits
+      # with code 3 ("venv .venv subdirectory not found") despite 0 errors.
+      - name: Create virtual environment
+        run: python -m venv .venv
+
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install ".[dev]"
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install ".[dev]"
 
       - name: Type check with mypy (strict)
-        run: mypy
+        run: .venv/bin/mypy
 
       - name: Type check with basedpyright (strict)
-        run: basedpyright
+        run: .venv/bin/basedpyright
 
       - name: Run tests
-        run: pytest -q
+        run: .venv/bin/python -m pytest -q
