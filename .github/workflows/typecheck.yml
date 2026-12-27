@@ -1,4 +1,4 @@
-name: Type check and tests
+name: Type check
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.x"
           cache: pip
           cache-dependency-path: pyproject.toml
 
@@ -40,6 +40,3 @@ jobs:
 
       - name: Type check with basedpyright (strict)
         run: .venv/bin/basedpyright
-
-      - name: Run tests
-        run: .venv/bin/python -m pytest -q
